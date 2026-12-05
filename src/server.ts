@@ -38,7 +38,6 @@ const initDb = async () => {
 initDb();
 
 app.get("/", (req: Request, res: Response) => {
-  console.log(req);
   res.status(200).json({
     success: true,
     message: "This is root route",
@@ -47,17 +46,24 @@ app.get("/", (req: Request, res: Response) => {
 });
 
 // * Get all user
-app.get("/api/users", async (req: Request, res: Response) => {
+app.get("/api/v1/users", async (req: Request, res: Response) => {
   try {
     const result = await pool.query(`
         SELECT * FROM users
         `);
 
-    res.status(200).json({
-      success: true,
-      message: "Users retrieved successfully!",
-      data: result.rows,
-    });
+    if (result.rows.length) {
+      res.status(200).json({
+        success: true,
+        message: "Users retrieved successfully!",
+        data: result.rows,
+      });
+    } else {
+      res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
   } catch (error: any) {
     res.status(500).json({
       success: false,
@@ -68,7 +74,7 @@ app.get("/api/users", async (req: Request, res: Response) => {
 });
 
 // * Get single user
-app.get("/api/users/:id", async (req: Request, res: Response) => {
+app.get("/api/v1/users/:id", async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const result = await pool.query(
@@ -116,7 +122,6 @@ app.post("/api/v1/users", async (req: Request, res: Response) => {
       data: result.rows[0],
     });
 
-    console.log(result);
   } catch (error: any) {
     res.status(500).json({
       success: false,
@@ -150,6 +155,38 @@ app.put("/api/v1/users/:id", async (req: Request, res: Response) => {
     res.status(200).json({
       success: true,
       message: "User data updated successfully!",
+      data: result.rows[0],
+    });
+  } catch (error: any) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+      data: error,
+    });
+  }
+});
+
+// * Delete User
+app.delete("/api/v1/users/:id", async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const result = await pool.query(
+      `
+      DELETE FROM users WHERE id=$1 RETURNING *
+      `,
+      [id],
+    );
+
+    if (result.rowCount === 0) {
+      res.status(404).json({
+        success: false,
+        message: "User not found !!",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "User data deleted successfully!",
       data: result.rows[0],
     });
   } catch (error: any) {
