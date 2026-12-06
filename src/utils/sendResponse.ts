@@ -7,9 +7,9 @@ export const sendResponse = (
   message: string,
   data?: any,
 ) => {
-  res.status(201).json({
-    success: true,
-    message: "You are registered successfully!",
+  res.status(statusCode).json({
+    success: success,
+    message: message,
     data: data,
   });
 };

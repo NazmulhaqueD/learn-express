@@ -3,7 +3,7 @@ import express, {
   type Request,
   type Response,
 } from "express";
-import { pool } from "./db";
+import { profileRouter } from "./modules/profile/profile.route";
 import { userRoute } from "./modules/users/user.route";
 const app: Application = express();
 
@@ -12,6 +12,10 @@ app.use(express.json());
 app.use(express.text());
 app.use(express.urlencoded({ extended: true }));
 
+// * User route
+app.use("/api/v1/users", userRoute);
+app.use("/api/v1/profile", profileRouter);
+
 app.get("/", (req: Request, res: Response) => {
   res.status(200).json({
     success: true,
@@ -19,10 +23,5 @@ app.get("/", (req: Request, res: Response) => {
     author: "PH",
   });
 });
-
-// * User route
-app.use("/api/v1/users", userRoute);
-
-
 
 export default app;
